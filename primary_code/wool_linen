@@ -1,0 +1,42 @@
+#%%
+import praw
+import time
+
+# ==== SETUP YOUR BOT'S CREDENTIALS HERE ====
+reddit = praw.Reddit(
+    client_id="YOUR_CLIENT_ID",
+    client_secret="YOUR_CLIENT_SECRET",
+    username="YOUR_BOT_USERNAME",
+    password="YOUR_BOT_PASSWORD",
+    user_agent="script:wool_and_linen_bot:v1.0 (by u/YOUR_USERNAME)"
+)
+
+# ==== BOT SETTINGS ====
+SUBREDDITS = ["AskBibleScholars", "Christianity"]  # Subreddits to monitor
+TRIGGER_PHRASE = "mixed fabrics"
+REPLY_TEXT = "WOOL AND LINEN"
+SLEEP_TIME = 5  # seconds between checks
+
+# Keep track of replied comment IDs so we don't reply twice
+already_replied = set()
+
+def run_bot():
+    print(f"Bot started! Watching subreddits: {', '.join(SUBREDDITS)}")
+    subreddit = reddit.subreddit("+".join(SUBREDDITS))
+
+    for comment in subreddit.stream.comments(skip_existing=True):
+        try:
+            body_lower = comment.body.lower()
+
+            if TRIGGER_PHRASE in body_lower and comment.id not in already_replied:
+                print(f"Found trigger in comment {comment.id}: {comment.body}")
+                comment.reply(REPLY_TEXT)
+                already_replied.add(comment.id)
+                time.sleep(SLEEP_TIME)
+
+        except Exception as e:
+            print(f"Error: {e}")
+            time.sleep(10)
+
+if __name__ == "__main__":
+    run_bot()
